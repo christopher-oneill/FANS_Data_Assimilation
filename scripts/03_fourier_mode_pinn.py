@@ -832,9 +832,9 @@ if __name__=="__main__":
         with tf.device(tf_device_string):        
             inputs = keras.Input(shape=(2,),name='coordinates')
             lo = FourierEmbeddingLayer(embedding_wavenumber_vector)(inputs)
-            lo = keras.layers.Dense(42,activation='tanh')(lo)
-            for _ in range(4):
-                lo = keras.layers.Dense(42,activation='tanh')(lo)
+            lo = keras.layers.Dense(141,activation='tanh')(lo)
+            for _ in range(9):
+                lo = keras.layers.Dense(141,activation='tanh')(lo)
             outputs = keras.layers.Dense(12,activation='linear',name='dynamical_quantities')(lo)
             model_FANS = keras.Model(inputs=inputs,outputs=outputs)
             model_FANS.summary()
