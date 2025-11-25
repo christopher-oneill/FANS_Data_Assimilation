@@ -1,0 +1,61 @@
+To perform the data assimilation:
+
+0. Make sure you have downloaded the dataset and properly placed the files. Install the 
+	required packages in requirements.txt; other versions may work but the used versions
+	are listed. The file structure is assumed to be:
+
+yourfolder/
+	Dataset/
+		configuration.h5
+		unsteadyField.h5
+	FANS_Data_Assimilation/
+		lib/
+			*code files
+		scripts/
+			*code files
+		requirements.txt
+		
+1. Compute the mean field and Fourier modes from the unsteady field:
+
+	>> python ./FANS_Data_Assimilation/training_scripts/01_create_training_data.py
+
+	Files containing these quantites will be saved to /Dataset
+
+
+2. Run the mean field PINN, with the desired level of sparsity. The number of layers and nodes
+   may be reduced in the script to reduce computational cost, at the cost of lower accuracy. 
+	
+	argument 1: sampling sparsity (integer) eg (1/8) is shown below
+
+	>> python ./FANS_Data_Assimilation/training_scripts/02_mean_field_pinn.py 8
+
+	The files will automatically be saved to /Dataset
+
+3. Run the Fourier mode PINN for each Fourier mode desired. (6 shown in the paper). 
+   The number of layers and nodes may be reduced in the script to reduce computational cost, at 
+   the cost of lower accuracy.
+
+	argument 1: Fourier mode number, integer
+	argument 2: sampling sparsity (integer)
+
+	>> python ./FANS_Data_Assimilation/training_scripts/03_fourier_mode_pinn.py 0 8
+	>> python ./FANS_Data_Assimilation/training_scripts/03_fourier_mode_pinn.py 1 8
+	>> python ./FANS_Data_Assimilation/training_scripts/03_fourier_mode_pinn.py 2 8
+	>> python ./FANS_Data_Assimilation/training_scripts/03_fourier_mode_pinn.py 3 8
+	>> python ./FANS_Data_Assimilation/training_scripts/03_fourier_mode_pinn.py 4 8
+	>> python ./FANS_Data_Assimilation/training_scripts/03_fourier_mode_pinn.py 5 8
+
+	Files containing both the network weights and predictions are saved to /Dataset
+
+4. Reconstruct the unsteady velocity field:
+
+	>> python ./FANS_Data_Assimilation/training_scripts/04_reconstruct_velocity.py
+
+	The file will automatically be saved to /Dataset
+
+5. Energy analysis may be performed:
+
+	>> python ./FANS_Data_Assimilation/training_scripts/05_energy_analysis.py
+
+	The modal energy exchanges are plotted for the Fourier modes from the unsteady field, and for the
+	modes where the assimilation was performed. 
